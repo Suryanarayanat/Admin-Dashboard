@@ -50,8 +50,8 @@
 
         <mat-icon>search</mat-icon>
 
-        <input type="search" placeholder="Search by name or email" [(ngModel)]="searchText">
-
+        <input type="search" placeholder="Search by name or email" [(ngModel)]="searchText"
+          (ngModelChange)="currentPage = 1" />
       </div>
 
       <select class="role-filter" [(ngModel)]="selectedRole">
@@ -85,7 +85,7 @@
 
         <tbody>
 
-          @for (user of filteredUsers; track user.id) {
+          @for (user of paginatedUsers; track user.id) {
 
           <tr>
 
@@ -191,5 +191,41 @@
     </div>
 
   </section>
+
+  @if (filteredUsers.length > 0) {
+
+  <div class="pagination-container">
+
+    <p class="pagination-info">
+      Showing
+      {{ (currentPage - 1) * pageSize + 1 }}
+      to
+      {{ Math.min(currentPage * pageSize, filteredUsers.length) }}
+      of
+      {{ filteredUsers.length }}
+      users
+    </p>
+
+    <div class="pagination-controls">
+
+      <button type="button" class="pagination-button" [disabled]="currentPage === 1" (click)="previousPage()">
+        Previous
+      </button>
+
+      @for (page of pageNumbers; track page) {
+      <button type="button" class="page-number" [class.active]="page === currentPage" (click)="goToPage(page)">
+        {{ page }}
+      </button>
+      }
+
+      <button type="button" class="pagination-button" [disabled]="currentPage === totalPages" (click)="nextPage()">
+        Next
+      </button>
+
+    </div>
+
+  </div>
+
+  }
 
 </section>

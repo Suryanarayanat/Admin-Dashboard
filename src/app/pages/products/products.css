@@ -1,0 +1,55 @@
+.products-page {
+  padding: 24px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+.page-header h1 {
+  margin: 0 0 6px;
+}
+
+.page-header p {
+  margin: 0;
+  color: #64748b;
+}
+
+.products-card {
+  overflow-x: auto;
+  background: white;
+  border-radius: 12px;
+  padding: 20px;
+}
+
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.products-table th,
+.products-table td {
+  padding: 14px;
+  text-align: left;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.products-table th {
+  color: #475569;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+
+.delete-button {
+  border: none;
+  border-radius: 6px;
+  padding: 8px 12px;
+  background: #fee2e2;
+  color: #b91c1c;
+  cursor: pointer;
+}
+
+.empty-message {
+  text-align: center;
+  color: #64748b;
+}

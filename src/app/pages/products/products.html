@@ -1,1 +1,63 @@
-<p>products works!</p>
+<section class="products-page">
+
+  <div class="page-header">
+    <div>
+      <h1>Products</h1>
+      <p>View and manage available products.</p>
+    </div>
+  </div>
+
+  <div class="products-card">
+
+    <table class="products-table">
+
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Product</th>
+          <th>Category</th>
+          <th>Price</th>
+          <th>Stock</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+
+        @for (product of products; track product.id) {
+
+          <tr>
+            <td>{{ product.id }}</td>
+            <td>{{ product.name }}</td>
+            <td>{{ product.category }}</td>
+            <td>${{ product.price }}</td>
+            <td>{{ product.stock }}</td>
+
+            <td>
+              <button
+                type="button"
+                class="delete-button"
+                (click)="deleteProduct(product.id)"
+              >
+                Delete
+              </button>
+            </td>
+          </tr>
+
+        } @empty {
+
+          <tr>
+            <td colspan="6" class="empty-message">
+              No products available
+            </td>
+          </tr>
+
+        }
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>

@@ -5,15 +5,9 @@ import { Dashboard } from './pages/dashboard/dashboard';
 import { Users } from './pages/users/users';
 import { Products } from './pages/products/products';
 import { Orders } from './pages/orders/orders';
-import { Settings } from './pages/settings/settings';
-import { Login } from './pages/login/login';
-import { NotFound } from './pages/not-found/not-found';
+import { Settings } from './pages/settings/settings'; 
 
 export const routes: Routes = [
-  {
-    path: 'login',
-    component: Login
-  },
   {
     path: '',
     component: AdminLayout,
@@ -46,7 +40,8 @@ export const routes: Routes = [
     ]
   },
   {
-    path: '**',
-    component: NotFound
+    path: '',
+    redirectTo: 'dashboard',
+    pathMatch: 'full'
   }
 ];

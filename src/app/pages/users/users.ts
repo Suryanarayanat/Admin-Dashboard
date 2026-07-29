@@ -20,13 +20,15 @@ interface User {
   styleUrl: './users.css',
 })
 export class Users implements OnInit {
+  readonly Math = Math;
   private snackBar = inject(MatSnackBar);
   searchText = '';
   selectedRole = 'All';
   showUserForm = false;
   editingUser: User | null = null;
+  currentPage = 1;
+  pageSize = 5;
   private readonly STORAGE_KEY = 'users';
-  
 
   users: User[] = [
     {
@@ -104,6 +106,14 @@ export class Users implements OnInit {
     });
   }
 
+  get paginatedUsers(): User[] {
+    const start = (this.currentPage - 1) * this.pageSize;
+
+    const end = start + this.pageSize;
+
+    return this.filteredUsers.slice(start, end);
+  }
+
   get activeUsersCount(): number {
     return this.users.filter((user) => user.status === 'Active').length;
   }
@@ -111,6 +121,33 @@ export class Users implements OnInit {
   get adminUsersCount(): number {
     return this.users.filter((user) => user.role === 'Admin').length;
   }
+
+  get totalPages(): number {
+    return Math.ceil(this.filteredUsers.length / this.pageSize);
+  }
+
+  goToPage(page: number): void {
+  if (page < 1 || page > this.totalPages) {
+    return;
+  }
+
+  this.currentPage = page;
+}
+
+previousPage(): void {
+  this.goToPage(this.currentPage - 1);
+}
+
+nextPage(): void {
+  this.goToPage(this.currentPage + 1);
+}
+
+get pageNumbers(): number[] {
+  return Array.from(
+    { length: this.totalPages },
+    (_, index) => index + 1
+  );
+}
 
   openUserForm(): void {
     this.editingUser = null;
@@ -122,55 +159,42 @@ export class Users implements OnInit {
     this.editingUser = null;
   }
 
-saveUser(formData: UserFormData): void {
+  saveUser(formData: UserFormData): void {
+    const isEditing = this.editingUser !== null;
 
-  const isEditing = this.editingUser !== null;
+    if (this.editingUser) {
+      const editingUserId = this.editingUser.id;
 
-  if (this.editingUser) {
+      this.users = this.users.map((user) =>
+        user.id === editingUserId
+          ? {
+              ...user,
+              ...formData,
+            }
+          : user,
+      );
+    } else {
+      const nextId = this.users.length > 0 ? Math.max(...this.users.map((user) => user.id)) + 1 : 1;
 
-    const editingUserId = this.editingUser.id;
+      const newUser: User = {
+        id: nextId,
+        joinedDate: new Date().toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric',
+        }),
+        ...formData,
+      };
 
-    this.users = this.users.map(user =>
-      user.id === editingUserId
-        ? {
-            ...user,
-            ...formData
-          }
-        : user
-    );
+      this.users = [newUser, ...this.users];
+    }
 
-  } else {
+    this.saveUsersToStorage();
 
-    const nextId =
-      this.users.length > 0
-        ? Math.max(...this.users.map(user => user.id)) + 1
-        : 1;
+    this.closeUserForm();
 
-    const newUser: User = {
-      id: nextId,
-      joinedDate: new Date().toLocaleDateString('en-IN', {
-        day: '2-digit',
-        month: 'short',
-        year: 'numeric'
-      }),
-      ...formData
-    };
-
-    this.users = [newUser, ...this.users];
-
+    this.showMessage(isEditing ? '✅ User updated successfully' : '✅ User added successfully');
   }
-
-  this.saveUsersToStorage();
-
-  this.closeUserForm();
-
-  this.showMessage(
-    isEditing
-      ? '✅ User updated successfully'
-      : '✅ User added successfully'
-  );
-
-}
 
   editUser(user: User): void {
     this.editingUser = { ...user };
@@ -191,10 +215,10 @@ saveUser(formData: UserFormData): void {
   }
 
   private showMessage(message: string): void {
-  this.snackBar.open(message, 'Close', {
-    duration: 3000,
-    horizontalPosition: 'right',
-    verticalPosition: 'top'
-  });
-}
+    this.snackBar.open(message, 'Close', {
+      duration: 3000,
+      horizontalPosition: 'right',
+      verticalPosition: 'top',
+    });
+  }
 }
