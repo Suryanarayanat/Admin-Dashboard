@@ -1,6 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
+import { UserForm, UserFormData } from '../../components/user-form/user-form';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
 interface User {
   id: number;
@@ -13,13 +15,18 @@ interface User {
 
 @Component({
   selector: 'app-users',
-  imports: [FormsModule, MatIconModule],
+  imports: [FormsModule, MatIconModule, MatSnackBarModule, UserForm],
   templateUrl: './users.html',
-  styleUrl: './users.css'
+  styleUrl: './users.css',
 })
-export class Users {
+export class Users implements OnInit {
+  private snackBar = inject(MatSnackBar);
   searchText = '';
   selectedRole = 'All';
+  showUserForm = false;
+  editingUser: User | null = null;
+  private readonly STORAGE_KEY = 'users';
+  
 
   users: User[] = [
     {
@@ -28,7 +35,7 @@ export class Users {
       email: 'rahul@example.com',
       role: 'Admin',
       status: 'Active',
-      joinedDate: '12 Jan 2026'
+      joinedDate: '12 Jan 2026',
     },
     {
       id: 2,
@@ -36,7 +43,7 @@ export class Users {
       email: 'priya@example.com',
       role: 'Manager',
       status: 'Active',
-      joinedDate: '24 Feb 2026'
+      joinedDate: '24 Feb 2026',
     },
     {
       id: 3,
@@ -44,7 +51,7 @@ export class Users {
       email: 'arjun@example.com',
       role: 'Customer',
       status: 'Inactive',
-      joinedDate: '10 Mar 2026'
+      joinedDate: '10 Mar 2026',
     },
     {
       id: 4,
@@ -52,7 +59,7 @@ export class Users {
       email: 'sneha@example.com',
       role: 'Customer',
       status: 'Active',
-      joinedDate: '18 Apr 2026'
+      joinedDate: '18 Apr 2026',
     },
     {
       id: 5,
@@ -60,7 +67,7 @@ export class Users {
       email: 'vikram@example.com',
       role: 'Manager',
       status: 'Active',
-      joinedDate: '05 May 2026'
+      joinedDate: '05 May 2026',
     },
     {
       id: 6,
@@ -68,39 +75,126 @@ export class Users {
       email: 'ananya@example.com',
       role: 'Customer',
       status: 'Inactive',
-      joinedDate: '17 Jun 2026'
-    }
+      joinedDate: '17 Jun 2026',
+    },
   ];
+
+  ngOnInit(): void {
+    const savedUsers = localStorage.getItem(this.STORAGE_KEY);
+
+    if (savedUsers) {
+      this.users = JSON.parse(savedUsers);
+    }
+  }
+
+  private saveUsersToStorage(): void {
+    localStorage.setItem(this.STORAGE_KEY, JSON.stringify(this.users));
+  }
 
   get filteredUsers(): User[] {
     const search = this.searchText.trim().toLowerCase();
 
     return this.users.filter((user) => {
       const matchesSearch =
-        user.name.toLowerCase().includes(search) ||
-        user.email.toLowerCase().includes(search);
+        user.name.toLowerCase().includes(search) || user.email.toLowerCase().includes(search);
 
-      const matchesRole =
-        this.selectedRole === 'All' ||
-        user.role === this.selectedRole;
+      const matchesRole = this.selectedRole === 'All' || user.role === this.selectedRole;
 
       return matchesSearch && matchesRole;
     });
   }
 
-  deleteUser(userId: number): void {
-    const shouldDelete = confirm(
-      'Are you sure you want to delete this user?'
+  get activeUsersCount(): number {
+    return this.users.filter((user) => user.status === 'Active').length;
+  }
+
+  get adminUsersCount(): number {
+    return this.users.filter((user) => user.role === 'Admin').length;
+  }
+
+  openUserForm(): void {
+    this.editingUser = null;
+    this.showUserForm = true;
+  }
+
+  closeUserForm(): void {
+    this.showUserForm = false;
+    this.editingUser = null;
+  }
+
+saveUser(formData: UserFormData): void {
+
+  const isEditing = this.editingUser !== null;
+
+  if (this.editingUser) {
+
+    const editingUserId = this.editingUser.id;
+
+    this.users = this.users.map(user =>
+      user.id === editingUserId
+        ? {
+            ...user,
+            ...formData
+          }
+        : user
     );
+
+  } else {
+
+    const nextId =
+      this.users.length > 0
+        ? Math.max(...this.users.map(user => user.id)) + 1
+        : 1;
+
+    const newUser: User = {
+      id: nextId,
+      joinedDate: new Date().toLocaleDateString('en-IN', {
+        day: '2-digit',
+        month: 'short',
+        year: 'numeric'
+      }),
+      ...formData
+    };
+
+    this.users = [newUser, ...this.users];
+
+  }
+
+  this.saveUsersToStorage();
+
+  this.closeUserForm();
+
+  this.showMessage(
+    isEditing
+      ? '✅ User updated successfully'
+      : '✅ User added successfully'
+  );
+
+}
+
+  editUser(user: User): void {
+    this.editingUser = { ...user };
+    this.showUserForm = true;
+  }
+
+  deleteUser(userId: number): void {
+    const shouldDelete = confirm('Are you sure you want to delete this user?');
 
     if (!shouldDelete) {
       return;
     }
 
     this.users = this.users.filter((user) => user.id !== userId);
+
+    this.saveUsersToStorage();
+    this.showMessage('User deleted successfully');
   }
 
-  editUser(user: User): void {
-    console.log('Edit user:', user);
-  }
+  private showMessage(message: string): void {
+  this.snackBar.open(message, 'Close', {
+    duration: 3000,
+    horizontalPosition: 'right',
+    verticalPosition: 'top'
+  });
+}
 }

@@ -1,0 +1,93 @@
+<div class="user-form-card">
+
+    <h2>Add User</h2>
+
+    <form
+        [formGroup]="userForm"
+        (ngSubmit)="saveUser()">
+
+        <div class="form-group">
+
+            <label>Full Name</label>
+
+            <input
+                type="text"
+                formControlName="name">
+
+            @if(userForm.controls['name'].touched &&
+            userForm.controls['name'].invalid){
+
+            <small>
+                Name is required
+            </small>
+
+            }
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Email</label>
+
+            <input
+                type="email"
+                formControlName="email">
+
+            @if(userForm.controls['email'].touched &&
+            userForm.controls['email'].invalid){
+
+            <small>
+                Enter a valid email
+            </small>
+
+            }
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Role</label>
+
+            <select formControlName="role">
+
+                <option>Admin</option>
+                <option>Manager</option>
+                <option>Customer</option>
+
+            </select>
+
+        </div>
+
+        <div class="form-group">
+
+            <label>Status</label>
+
+            <select formControlName="status">
+
+                <option>Active</option>
+                <option>Inactive</option>
+
+            </select>
+
+        </div>
+
+       <div class="form-actions">
+  <button
+    type="button"
+    class="cancel-button"
+    (click)="cancel()"
+  >
+    Cancel
+  </button>
+
+  <button
+    type="submit"
+    class="save-button"
+  >
+    Save User
+  </button>
+</div>
+
+    </form>
+
+</div>
