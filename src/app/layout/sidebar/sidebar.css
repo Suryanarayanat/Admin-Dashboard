@@ -1,0 +1,48 @@
+.nav-menu a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+
+  padding: 12px 16px;
+  border-radius: 8px;
+
+  color: #d1d5db;
+  text-decoration: none;
+
+  transition: 0.3s;
+}
+
+.nav-menu a mat-icon {
+  font-size: 22px;
+}
+
+.nav-menu a:hover {
+  background-color: #1f2937;
+  color: white;
+}
+
+.nav-menu a.active {
+  background-color: #2563eb;
+  color: white;
+}
+
+.sidebar {
+  width: 240px;
+  min-height: 100vh;
+  background-color: #111827;
+  color: white;
+}
+
+.nav-menu a {
+  color: #d1d5db;
+}
+
+.nav-menu a:hover {
+  background-color: #1f2937;
+  color: white;
+}
+
+.nav-menu a.active {
+  background-color: #2563eb;
+  color: white;
+}

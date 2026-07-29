@@ -1,0 +1,144 @@
+<section class="users-page">
+  <div class="page-header">
+    <div>
+      <h1>Users</h1>
+      <p>Manage registered users and their permissions.</p>
+    </div>
+
+    <button type="button" class="add-user-button">
+      <mat-icon>add</mat-icon>
+      <span>Add User</span>
+    </button>
+  </div>
+
+  <div class="user-summary">
+    <div class="summary-card">
+      <p>Total Users</p>
+      <h2>{{ users.length }}</h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Active Users</p>
+      <h2>
+        {{ users.length }}
+      </h2>
+    </div>
+
+    <div class="summary-card">
+      <p>Administrators</p>
+      <h2>
+        {{ users.length }}
+      </h2>
+    </div>
+  </div>
+
+  <section class="users-section">
+    <div class="table-toolbar">
+      <div class="search-box">
+        <mat-icon>search</mat-icon>
+
+        <input
+          type="search"
+          placeholder="Search by name or email"
+          [(ngModel)]="searchText"
+        />
+      </div>
+
+      <select
+        class="role-filter"
+        [(ngModel)]="selectedRole"
+      >
+        <option value="All">All roles</option>
+        <option value="Admin">Admin</option>
+        <option value="Manager">Manager</option>
+        <option value="Customer">Customer</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="users-table">
+        <thead>
+          <tr>
+            <th>User</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Joined Date</th>
+            <th class="actions-heading">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (user of filteredUsers; track user.id) {
+            <tr>
+              <td>
+                <div class="user-info">
+                  <div class="user-avatar">
+                    {{ user.name.charAt(0) }}
+                  </div>
+
+                  <div>
+                    <p class="user-name">{{ user.name }}</p>
+                    <p class="user-email">{{ user.email }}</p>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span
+                  class="role-badge"
+                  [class.admin]="user.role === 'Admin'"
+                  [class.manager]="user.role === 'Manager'"
+                  [class.customer]="user.role === 'Customer'"
+                >
+                  {{ user.role }}
+                </span>
+              </td>
+
+              <td>
+                <span
+                  class="status-badge"
+                  [class.active]="user.status === 'Active'"
+                  [class.inactive]="user.status === 'Inactive'"
+                >
+                  {{ user.status }}
+                </span>
+              </td>
+
+              <td>{{ user.joinedDate }}</td>
+
+              <td>
+                <div class="action-buttons">
+                  <button
+                    type="button"
+                    class="icon-button edit-button"
+                    title="Edit user"
+                    (click)="editUser(user)"
+                  >
+                    <mat-icon>edit</mat-icon>
+                  </button>
+
+                  <button
+                    type="button"
+                    class="icon-button delete-button"
+                    title="Delete user"
+                    (click)="deleteUser(user.id)"
+                  >
+                    <mat-icon>delete</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-state">
+                <mat-icon>person_search</mat-icon>
+                <h3>No users found</h3>
+                <p>Try changing your search or role filter.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>

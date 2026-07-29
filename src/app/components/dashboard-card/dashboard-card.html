@@ -1,0 +1,18 @@
+<mat-card class="stat-card">
+  <mat-card-content>
+    <div class="card-content">
+      <div>
+        <p class="card-title">{{ title() }}</p>
+        <h2 class="card-value">{{ value() }}</h2>
+
+        @if (change()) {
+          <p class="card-change">{{ change() }}</p>
+        }
+      </div>
+
+      <div class="icon-box">
+        <mat-icon>{{ icon() }}</mat-icon>
+      </div>
+    </div>
+  </mat-card-content>
+</mat-card>

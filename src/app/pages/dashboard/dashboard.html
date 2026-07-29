@@ -1,0 +1,123 @@
+<section class="dashboard-page">
+  <div class="page-heading">
+    <h1>Dashboard</h1>
+    <p>Welcome back! Here is your business overview.</p>
+  </div>
+
+  <div class="stats-grid">
+    <app-dashboard-card
+      title="Total Users"
+      value="1,250"
+      icon="group"
+      change="+12% from last month"
+    />
+
+    <app-dashboard-card
+      title="Products"
+      value="320"
+      icon="inventory_2"
+      change="+8% from last month"
+    />
+
+    <app-dashboard-card
+      title="Orders"
+      value="840"
+      icon="shopping_cart"
+      change="+15% from last month"
+    />
+
+    <app-dashboard-card
+      title="Revenue"
+      value="$24,500"
+      icon="attach_money"
+      change="+10% from last month"
+    />
+  </div>
+
+  <section class="analytics-section">
+  <div class="section-heading">
+    <div>
+      <h2>Sales Overview</h2>
+      <p>Monthly sales performance</p>
+    </div>
+
+    <select class="period-select">
+      <option>Last 7 months</option>
+      <option>Last 12 months</option>
+      <option>This year</option>
+    </select>
+  </div>
+
+  <div class="chart-container">
+    <div class="y-axis">
+      <span>$100k</span>
+      <span>$75k</span>
+      <span>$50k</span>
+      <span>$25k</span>
+      <span>$0</span>
+    </div>
+
+    <div class="chart-area">
+      @for (item of salesData; track item.month) {
+        <div class="bar-column">
+          <div class="bar-wrapper">
+            <div
+              class="sales-bar"
+              [style.height.%]="item.sales"
+              [title]="item.month + ': $' + item.sales + 'k'"
+            ></div>
+          </div>
+
+          <span class="month-label">{{ item.month }}</span>
+        </div>
+      }
+    </div>
+  </div>
+</section>
+
+  <section class="orders-section">
+    <div class="section-heading">
+      <div>
+        <h2>Recent Orders</h2>
+        <p>Latest customer purchases</p>
+      </div>
+
+      <a routerLink="/orders" class="view-all">View all</a>
+    </div>
+
+    <div class="table-wrapper">
+      <table class="orders-table">
+        <thead>
+          <tr>
+            <th>Order ID</th>
+            <th>Customer</th>
+            <th>Product</th>
+            <th>Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (order of orders; track order.id) {
+            <tr>
+              <td class="order-id">{{ order.id }}</td>
+              <td>{{ order.customer }}</td>
+              <td>{{ order.product }}</td>
+              <td>${{ order.amount }}</td>
+              <td>
+                <span
+                  class="status"
+                  [class.completed]="order.status === 'Completed'"
+                  [class.pending]="order.status === 'Pending'"
+                  [class.cancelled]="order.status === 'Cancelled'"
+                >
+                  {{ order.status }}
+                </span>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</section>
